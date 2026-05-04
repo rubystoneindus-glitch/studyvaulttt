@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#07091a"/>
+<meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+<title>StudyVault</title>
+
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#07091a;color:#dde6f0;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;min-height:100vh}
+  button{cursor:pointer;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif}
+  input,select{font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif}
+  a{text-decoration:none}
+  ::-webkit-scrollbar{width:6px}
+  ::-webkit-scrollbar-track{background:#07091a}
+  ::-webkit-scrollbar-thumb{background:#1e2d4a;border-radius:3px}
+  .page{display:none;min-height:100vh}
+  .page.active{display:block}
+  .topbar{background:#0d1321;border-bottom:1px solid #1e2d4a;padding:14px 28px;display:flex;align-items:center;justify-content:space-between}
+  .back-btn{background:transparent;border:none;cursor:pointer;color:#7b92b2;display:flex;align-items:center;gap:6px;font-size:14px;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif}
+  .badge{border-radius:6px;font-size:11px;font-weight:700;padding:2px 8px;display:inline-block}
+  .card{background:#111c30;border:1px solid #1e2d4a;border-radius:16px;padding:20px}
+  .btn-primary{background:#f0a500;color:#000;border:none;border-radius:10px;padding:11px 22px;font-weight:700;font-size:14px;cursor:pointer;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif}
+  .btn-ghost{background:transparent;color:#7b92b2;border:1px solid #1e2d4a;border-radius:10px;padding:10px 18px;font-weight:600;font-size:14px;cursor:pointer;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif}
+  .inp{background:#0d1321;border:1px solid #1e2d4a;border-radius:10px;padding:11px 14px;color:#dde6f0;font-size:14px;width:100%;outline:none;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif}
+  .inp:focus{border-color:#f0a500}
+  .inp.err{border-color:#f87171}
+  select.inp{appearance:none}
+  .err-text{color:#f87171;font-size:12px;margin:4px 0 0;display:block}
+  /* Google Spinner */
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .g-spinner{animation:spin 1s linear infinite;display:block;margin:0 auto}
+  /* Overlay */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.65);display:flex;align-items:center;justify-content:center;z-index:2000;padding:16px}
+  /* Google Popup */
+  .gpopup{background:#fff;border-radius:28px;width:100%;max-width:400px;box-shadow:0 8px 40px rgba(0,0,0,0.35);overflow:hidden;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif}
+  .g-row{width:100%;padding:12px 24px;background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:16px;transition:background 0.1s;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif}
+  .g-row:hover{background:#f8f9fa}
+  /* GInput floating label */
+  .g-field{position:relative;margin-bottom:4px}
+  .g-field input{width:100%;box-sizing:border-box;border:2px solid #dadce0;border-radius:4px;padding:18px 14px 6px;font-size:16px;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;color:#202124;outline:none;background:#fff;transition:border-color 0.15s}
+  .g-field input:focus{border-color:#1a73e8}
+  .g-field input.err-g{border-color:#d93025}
+  .g-field label{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;color:#5F6368;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;pointer-events:none;transition:all 0.15s ease;transform-origin:left}
+  .g-field input:focus ~ label,
+  .g-field input:not(:placeholder-shown) ~ label{top:6px;transform:translateY(0) scale(0.75);color:#1a73e8}
+  .g-field input.err-g ~ label,.g-field input.err-g:focus ~ label{color:#d93025}
+  .g-next-btn{background:#1a73e8;color:#fff;border:none;border-radius:4px;padding:10px 24px;font-size:14px;font-weight:500;cursor:pointer;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif}
+  /* Avatar */
+  .avatar{border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex-shrink:0}
+  /* Category filter pills */
+  .pill{border-radius:20px;font-size:12px;padding:4px 12px;cursor:pointer;border:1px solid #1e2d4a;background:#0d1321;color:#7b92b2;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;font-weight:400}
+  .pill.active{font-weight:600}
+  /* Tabs */
+  .tab-bar{display:flex;gap:8px;background:#0d1321;border-radius:12px;padding:6px;border:1px solid #1e2d4a;margin-bottom:24px}
+  .tab-btn{flex:1;background:transparent;border:1px solid transparent;border-radius:8px;padding:9px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif}
+  .tab-btn.active{background:#111c30}
+  /* Grid */
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:28px}
+  .grid-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:600px){.grid-4{grid-template-columns:repeat(2,1fr)}.grid-2{grid-template-columns:1fr}.grid-form{grid-template-columns:1fr}}
+  /* Animations */
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .fadein{animation:fadeIn 0.3s ease}
+  /* Notification */
+  .notif{position:fixed;bottom:24px;right:24px;background:#111c30;border:1px solid #34d39944;border-radius:12px;padding:12px 18px;color:#34d399;font-size:13px;font-weight:600;z-index:999;display:none;align-items:center;gap:8px}
+  .notif.show{display:flex;animation:fadeIn 0.3s ease}
+</style>
+</head>
+<body>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif">✓ Item added successfully!</div>
+
+<!-- LANDING PAGE -->
+<div class="page active fadein" id="page-landing">
+  <div style="background:#0d1321;border-bottom:1px solid #1e2d4a;padding:60px 32px 50px">
+    <div style="max-width:680px;margin:0 auto">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+        <div style="width:44px;height:44px;background:#f0a500;border-radius:12px;display:flex;align-items:center;justify-content:center">
+          <svg width="24" height="24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        </div>
+        <span style="font-size:26px;font-weight:800;letter-spacing:-0.5px;font-family:'Segoe UI Black','Arial Black','Helvetica Neue',Arial,sans-serif">StudyVault</span>
+      </div>
+      <h1 style="font-size:42px;font-weight:900;line-height:1.1;margin:0 0 16px;letter-spacing:-1px;font-family:'Segoe UI Black','Arial Black','Helvetica Neue',Arial,sans-serif">
+        Your premium study<br/><span style="color:#f0a500">companion</span> for Boards
+      </h1>
+      <p style="color:#7b92b2;font-size:17px;margin:0 0 32px;line-height:1.6">
+        Organized notes, PYQs, mock tests, and textbooks — all in one place for Classes 8, 9 & 10.
+      </p>
+      <button class="btn-primary" style="font-size:15px;padding:13px 28px" onclick="goTo('login')">Get Started →</button>
+      <div style="display:flex;gap:10px;margin-top:28px;flex-wrap:wrap">
+        <span style="background:#f0a50022;color:#f0a500;border:1px solid #f0a50044;border-radius:6px;font-size:12px;font-weight:700;padding:3px 10px">Class 8</span>
+        <span style="background:#f0a50022;color:#f0a500;border:1px solid #f0a50044;border-radius:6px;font-size:12px;font-weight:700;padding:3px 10px">Class 9</span>
+        <span style="background:#f0a50022;color:#f0a500;border:1px solid #f0a50044;border-radius:6px;font-size:12px;font-weight:700;padding:3px 10px">Class 10</span>
+        <span style="background:#f0a50022;color:#f0a500;border:1px solid #f0a50044;border-radius:6px;font-size:12px;font-weight:700;padding:3px 10px">CBSE & State Boards</span>
+      </div>
+    </div>
+  </div>
+  <div style="max-width:680px;margin:0 auto;padding:40px 32px">
+    <p style="font-size:11px;font-weight:700;color:#4a6080;letter-spacing:2px;text-transform:uppercase;margin-bottom:20px">WHAT'S INSIDE</p>
+    <div class="grid-2">
+      <div class="card" style="display:flex;align-items:flex-start;gap:14px">
+        <div style="width:40px;height:40px;background:#818cf820;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="20" height="20" fill="none" stroke="#818cf8" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10,9 9,9 8,9"/></svg>
+        </div>
+        <div><p style="margin:0 0 4px;font-weight:700;font-size:15px">Notes</p><p style="margin:0;color:#7b92b2;font-size:13px">Chapter-wise study notes</p></div>
+      </div>
+      <div class="card" style="display:flex;align-items:flex-start;gap:14px">
+        <div style="width:40px;height:40px;background:#fb923c20;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="20" height="20" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+        </div>
+        <div><p style="margin:0 0 4px;font-weight:700;font-size:15px">PYQs</p><p style="margin:0;color:#7b92b2;font-size:13px">Previous year questions</p></div>
+      </div>
+      <div class="card" style="display:flex;align-items:flex-start;gap:14px">
+        <div style="width:40px;height:40px;background:#34d39920;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="20" height="20" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>
+        </div>
+        <div><p style="margin:0 0 4px;font-weight:700;font-size:15px">Mock Tests</p><p style="margin:0;color:#7b92b2;font-size:13px">Practice full-length tests</p></div>
+      </div>
+      <div class="card" style="display:flex;align-items:flex-start;gap:14px">
+        <div style="width:40px;height:40px;background:#f472b620;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="20" height="20" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </div>
+        <div><p style="margin:0 0 4px;font-weight:700;font-size:15px">Textbooks</p><p style="margin:0;color:#7b92b2;font-size:13px">NCERT & reference books</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN PAGE -->
+<div class="page fadein" id="page-login">
+  <div style="min-height:100vh;display:flex;align-items:center;justify-content:center">
+    <div style="width:380px;padding:16px">
+      <div style="text-align:center;margin-bottom:32px">
+        <div style="width:56px;height:56px;background:#f0a500;border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
+          <svg width="28" height="28" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        </div>
+        <h2 style="font-size:24px;font-weight:800;margin:0 0 6px;letter-spacing:-0.3px;font-family:'Segoe UI Black','Arial Black','Helvetica Neue',Arial,sans-serif">Sign in to StudyVault</h2>
+        <p style="color:#7b92b2;font-size:14px;margin:0">Access your personalized study materials</p>
+      </div>
+
+      <!-- Tab Switcher -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;background:#0d1321;border-radius:12px;padding:5px;border:1px solid #1e2d4a;margin-bottom:20px">
+        <button id="tab-google-btn" onclick="switchTab('google')" style="background:#111c30;border:1px solid #243654;border-radius:9px;padding:10px 8px;cursor:pointer;color:#dde6f0;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+          Student Login
+        </button>
+        <button id="tab-admin-btn" onclick="switchTab('admin')" style="background:transparent;border:1px solid transparent;border-radius:9px;padding:10px 8px;cursor:pointer;color:#7b92b2;font-weight:400;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Admin Login
+        </button>
+      </div>
+
+      <!-- Google Tab -->
+      <div id="login-google" class="card" style="padding:28px 24px">
+        <p style="color:#7b92b2;font-size:13px;text-align:center;margin-bottom:22px;line-height:1.7">
+          Ek tap mein apne Google account se sign in karein. Koi registration nahi chahiye!
+        </p>
+        <button onclick="openGooglePopup()" style="width:100%;background:#fff;border:1.5px solid #dadce0;border-radius:6px;padding:12px 16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;font-size:15px;font-weight:500;color:#3c4043;box-shadow:0 1px 4px rgba(0,0,0,0.15);transition:box-shadow 0.2s"
+          onmouseover="this.style.boxShadow='0 2px 8px rgba(0,0,0,0.2)'" onmouseout="this.style.boxShadow='0 1px 4px rgba(0,0,0,0.15)'">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+          Sign in with Google
+        </button>
+        <p style="font-size:11px;color:#4a6080;text-align:center;margin-top:14px;line-height:1.5">Aapka account sirf is device par save hoga</p>
+      </div>
+
+      <!-- Admin Tab -->
+      <div id="login-admin" style="display:none">
+        <div class="card" style="border-color:#f0a50033;padding:24px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;padding:12px 14px;background:#f0a50010;border-radius:10px;border:1px solid #f0a50022">
+            <svg width="18" height="18" fill="none" stroke="#f0a500" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <div>
+              <p style="margin:0;font-weight:700;font-size:14px">Administrator Access</p>
+              <p style="margin:0;font-size:12px;color:#7b92b2">Restricted — authorised personnel only</p>
+            </div>
+          </div>
+          <div id="admin-err" style="display:none;background:#f8717115;border:1px solid #f8717144;border-radius:10px;padding:10px 14px;margin-bottom:14px;align-items:center;gap:8px">
+            <svg width="15" height="15" fill="none" stroke="#f87171" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span id="admin-err-text" style="color:#f87171;font-size:13px"></span>
+          </div>
+          <div style="margin-bottom:12px">
+            <label style="font-size:13px;color:#7b92b2;display:block;margin-bottom:6px;font-weight:500">Username</label>
+            <input class="inp" id="admin-uname" placeholder="Enter username" onkeydown="if(event.key==='Enter')adminLogin()"/>
+          </div>
+          <div style="margin-bottom:20px">
+            <label style="font-size:13px;color:#7b92b2;display:block;margin-bottom:6px;font-weight:500">Password</label>
+            <div style="position:relative">
+              <input class="inp" type="password" id="admin-pass" placeholder="Enter password" style="padding-right:44px" onkeydown="if(event.key==='Enter')adminLogin()"/>
+              <button onclick="togglePass()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:transparent;border:none;cursor:pointer;color:#4a6080;display:flex;padding:0" id="eye-btn">
+                <svg id="eye-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <button onclick="adminLogin()" style="background:#f0a500;color:#000;border:none;border-radius:10px;padding:12px;font-weight:700;font-size:14px;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif">
+            <svg width="16" height="16" fill="none" stroke="#000" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Sign in as Admin
+          </button>
+        </div>
+      </div>
+
+      <button onclick="goTo('landing')" style="display:flex;align-items:center;gap:5px;margin:16px auto 0;background:transparent;border:none;cursor:pointer;color:#7b92b2;font-size:13px;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif">
+        ← Back to Home
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- CLASS SELECT PAGE -->
+<div class="page fadein" id="page-classSelect">
+  <div style="min-height:100vh;display:flex;align-items:center;justify-content:center">
+    <div style="width:400px;padding:24px">
+      <div style="text-align:center;margin-bottom:32px">
+        <div id="class-avatar" class="avatar" style="width:52px;height:52px;font-size:20px;margin:0 auto 14px;border:2px solid #f0a50055"></div>
+        <h2 style="font-size:24px;font-weight:800;margin:0 0 6px;font-family:'Segoe UI Black','Arial Black','Helvetica Neue',Arial,sans-serif">Hey, <span id="class-name-greeting"></span>!</h2>
+        <p style="color:#7b92b2;font-size:15px;margin:0">Which class are you studying in?</p>
+      </div>
+      <button onclick="selectClass(8)" class="class-option-btn" style="background:#111c30;border:1.5px solid #1e2d4a;border-radius:14px;padding:20px 24px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:12px;text-align:left;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif">
+        <div>
+          <p style="margin:0 0 3px;color:#dde6f0;font-weight:700;font-size:17px">Class 8</p>
+          <p style="margin:0;color:#7b92b2;font-size:13px">Building strong basics</p>
+        </div>
+        <span style="color:#4a6080;font-size:18px">›</span>
+      </button>
+      <button onclick="selectClass(9)" class="class-option-btn" style="background:#111c30;border:1.5px solid #1e2d4a;border-radius:14px;padding:20px 24px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:12px;text-align:left;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif">
+        <div>
+          <p style="margin:0 0 3px;color:#dde6f0;font-weight:700;font-size:17px">Class 9</p>
+          <p style="margin:0;color:#7b92b2;font-size:13px">Pre-board foundation</p>
+        </div>
+        <span style="color:#4a6080;font-size:18px">›</span>
+      </button>
+      <button onclick="selectClass(10)" class="class-option-btn" style="background:#111c30;border:1.5px solid #1e2d4a;border-radius:14px;padding:20px 24px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:12px;text-align:left;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif">
+        <div>
+          <p style="margin:0 0 3px;color:#dde6f0;font-weight:700;font-size:17px">Class 10</p>
+          <p style="margin:0;color:#7b92b2;font-size:13px">Board exam year · Most resources</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="background:#f0a50022;color:#f0a500;border:1px solid #f0a50044;border-radius:6px;font-size:11px;font-weight:700;padding:2px 8px">POPULAR</span>
+          <span style="color:#4a6080;font-size:18px">›</span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD PAGE -->
+<div class="page fadein" id="page-dashboard">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <svg width="20" height="20" fill="none" stroke="#f0a500" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+      <span style="font-weight:800;font-size:18px;letter-spacing:-0.3px;font-family:'Segoe UI Black','Arial Black','Helvetica Neue',Arial,sans-serif">StudyVault</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span id="dash-admin-badge" class="badge" style="background:#f0a50022;color:#f0a500;border:1px solid #f0a50044;display:none">ADMIN</span>
+      <button onclick="goTo('profile')" id="dash-avatar" class="avatar" style="width:36px;height:36px;font-size:13px;border:1.5px solid #f0a50055;padding:0;border-radius:50%"></button>
+    </div>
+  </div>
+  <div style="max-width:680px;margin:0 auto;padding:28px 24px">
+    <div style="margin-bottom:28px">
+      <h1 id="dash-greeting" style="font-size:26px;font-weight:800;margin:0 0 4px;letter-spacing:-0.5px;font-family:'Segoe UI Black','Arial Black','Helvetica Neue',Arial,sans-serif"></h1>
+      <p id="dash-class" style="color:#7b92b2;margin:0"></p>
+    </div>
+    <div class="grid-4" id="dash-stats"></div>
+    <p style="font-size:11px;font-weight:700;color:#4a6080;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px">BROWSE MATERIALS</p>
+    <div class="grid-2" id="dash-cats"></div>
+    <div id="admin-panel" style="display:none;background:#f0a50012;border:1px solid #f0a50044;border-radius:14px;padding:18px 20px;display:none;align-items:center;justify-content:space-between">
+      <div style="display:flex;align-items:center;gap:12px">
+        <svg width="20" height="20" fill="none" stroke="#f0a500" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <div>
+          <p style="margin:0 0 2px;font-weight:700;font-size:15px">Admin Controls</p>
+          <p style="margin:0;font-size:13px;color:#7b92b2">Add & manage study materials</p>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="goTo('admin')">Open Dashboard →</button>
+    </div>
+  </div>
+</div>
+
+<!-- CATEGORY PAGE -->
+<div class="page fadein" id="page-category">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:14px">
+      <button class="back-btn" onclick="goTo('dashboard')">← Dashboard</button>
+      <div style="width:1px;height:20px;background:#1e2d4a"></div>
+      <div id="cat-icon-wrap" style="width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center"></div>
+      <span id="cat-title" style="font-weight:700;font-size:15px"></span>
+    </div>
+  </div>
+  <div style="max-width:680px;margin:0 auto;padding:24px">
+    <div id="cat-filters" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px"></div>
+    <div id="cat-items"></div>
+  </div>
+</div>
+
+<!-- ADMIN PAGE -->
+<div class="page fadein" id="page-admin">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:14px">
+      <button class="back-btn" onclick="goTo('dashboard')">← Dashboard</button>
+      <div style="width:1px;height:20px;background:#1e2d4a"></div>
+      <svg width="16" height="16" fill="none" stroke="#f0a500" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span style="font-weight:700;font-size:16px;font-family:'Segoe UI Black','Arial Black','Helvetica Neue',Arial,sans-serif">Admin Dashboard</span>
+    </div>
+    <span class="badge" style="background:#f0a50022;color:#f0a500;border:1px solid #f0a50044">ammar</span>
+  </div>
+  <div style="max-width:680px;margin:0 auto;padding:24px">
+    <div class="tab-bar" id="admin-tab-bar"></div>
+    <div class="card" style="margin-bottom:20px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px">
+        <span id="add-form-icon"></span>
+        <span id="add-form-title" style="font-weight:700;font-size:15px"></span>
+      </div>
+      <div class="grid-form">
+        <div style="grid-column:1 / -1">
+          <label style="font-size:13px;color:#7b92b2;display:block;margin-bottom:6px;font-weight:500">Title *</label>
+          <input class="inp" id="f-title" placeholder="e.g., Chapter 5 – Notes"/>
+          <span class="err-text" id="f-title-err" style="display:none"></span>
+        </div>
+        <div style="grid-column:1 / -1">
+          <label style="font-size:13px;color:#7b92b2;display:block;margin-bottom:6px;font-weight:500">Description</label>
+          <input class="inp" id="f-desc" placeholder="Short description (optional)"/>
+        </div>
+        <div style="grid-column:1 / -1">
+          <label style="font-size:13px;color:#7b92b2;display:block;margin-bottom:6px;font-weight:500">Google Drive / YouTube Link *</label>
+          <input class="inp" id="f-link" placeholder="https://drive.google.com/..."/>
+          <span class="err-text" id="f-link-err" style="display:none"></span>
+        </div>
+        <div>
+          <label style="font-size:13px;color:#7b92b2;display:block;margin-bottom:6px;font-weight:500">Subject</label>
+          <select class="inp" id="f-subject">
+            <option value="">Select subject</option>
+            <option>Mathematics</option><option>Science</option><option>English</option>
+            <option>Hindi</option><option>Social Science</option><option>Sanskrit</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:13px;color:#7b92b2;display:block;margin-bottom:6px;font-weight:500">Class *</label>
+          <select class="inp" id="f-class">
+            <option value="8">Class 8</option>
+            <option value="9">Class 9</option>
+            <option value="10" selected>Class 10</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:flex-end;margin-top:18px">
+        <button id="add-btn" onclick="addItem()" class="btn-primary"></button>
+      </div>
+    </div>
+    <p id="admin-list-title" style="margin:0 0 12px;font-size:13px;font-weight:600;color:#7b92b2"></p>
+    <div id="admin-list"></div>
+  </div>
+</div>
+
+<!-- PROFILE PAGE -->
+<div class="page fadein" id="page-profile">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:14px">
+      <button class="back-btn" onclick="goTo('dashboard')">← Dashboard</button>
+      <div style="width:1px;height:20px;background:#1e2d4a"></div>
+      <span style="font-weight:700;font-size:16px;font-family:'Segoe UI Black','Arial Black','Helvetica Neue',Arial,sans-serif">Profile</span>
+    </div>
+  </div>
+  <div style="max-width:420px;margin:0 auto;padding:32px 24px">
+    <div style="text-align:center;margin-bottom:32px">
+      <div id="profile-avatar" class="avatar" style="width:72px;height:72px;font-size:26px;margin:0 auto 14px;border:2px solid #f0a50055"></div>
+      <h2 id="profile-name" style="font-size:22px;font-weight:800;margin:0 0 6px;font-family:'Segoe UI Black','Arial Black','Helvetica Neue',Arial,sans-serif"></h2>
+      <p id="profile-email" style="color:#7b92b2;margin:0 0 10px;font-size:14px"></p>
+      <span id="profile-admin-badge" style="display:none;background:#f0a50022;color:#f0a500;border:1px solid #f0a50044;border-radius:6px;font-size:12px;font-weight:700;padding:4px 12px">🛡 ADMINISTRATOR</span>
+    </div>
+    <div class="card" style="margin-bottom:14px" id="profile-info"></div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <button class="btn-ghost" onclick="goTo('classSelect')" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        Change Class
+      </button>
+      <button onclick="logout()" style="background:#f8717122;color:#f87171;border:1px solid #f8717144;border-radius:10px;padding:11px 22px;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16,17 21,12 16,7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sign Out
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- GOOGLE POPUP OVERLAY -->
+<div class="overlay" id="google-overlay" style="display:none">
+  <button onclick="closeGooglePopup()" style="position:absolute;top:16px;right:16px;background:rgba(255,255,255,0.15);border:none;border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:18px">✕</button>
+  <div class="gpopup" id="gpopup">
+
+    <!-- LOADING STATE -->
+    <div id="gstep-loading" style="display:none;padding:48px 32px;text-align:center">
+      <svg class="g-spinner" width="48" height="48" viewBox="0 0 48 48">
+        <circle cx="24" cy="24" r="20" fill="none" stroke="#e8eaed" stroke-width="4"/>
+        <path d="M24 4 A20 20 0 0 1 44 24" fill="none" stroke="#4285F4" stroke-width="4" stroke-linecap="round"/>
+        <path d="M44 24 A20 20 0 0 1 24 44" fill="none" stroke="#34A853" stroke-width="4" stroke-linecap="round"/>
+        <path d="M24 44 A20 20 0 0 1 4 24" fill="none" stroke="#FBBC05" stroke-width="4" stroke-linecap="round"/>
+        <path d="M4 24 A20 20 0 0 1 24 4" fill="none" stroke="#EA4335" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <p id="gloading-text" style="margin-top:20px;font-size:15px;color:#202124;font-weight:400">Signing in...</p>
+      <p style="font-size:13px;color:#5F6368;margin-top:6px">Connecting to StudyVault...</p>
+    </div>
+
+    <!-- PICK ACCOUNT -->
+    <div id="gstep-pick">
+      <div style="padding:28px 24px 0;text-align:center">
+        <svg width="74" height="24" viewBox="0 0 272 92" xmlns="http://www.w3.org/2000/svg"><path fill="#EA4335" d="M115.75 47.18c0 12.77-9.99 22.18-22.25 22.18s-22.25-9.41-22.25-22.18C71.25 34.32 81.24 25 93.5 25s22.25 9.32 22.25 22.18zm-9.74 0c0-7.98-5.79-13.44-12.51-13.44S80.99 39.2 80.99 47.18c0 7.9 5.79 13.44 12.51 13.44s12.51-5.55 12.51-13.44z"/><path fill="#FBBC05" d="M163.75 47.18c0 12.77-9.99 22.18-22.25 22.18s-22.25-9.41-22.25-22.18c0-12.85 9.99-22.18 22.25-22.18s22.25 9.32 22.25 22.18zm-9.74 0c0-7.98-5.79-13.44-12.51-13.44s-12.51 5.46-12.51 13.44c0 7.9 5.79 13.44 12.51 13.44s12.51-5.55 12.51-13.44z"/><path fill="#4285F4" d="M209.75 26.34v39.82c0 16.38-9.66 23.07-21.08 23.07-10.75 0-17.22-7.19-19.66-13.07l8.48-3.53c1.51 3.61 5.21 7.87 11.17 7.87 7.31 0 11.84-4.51 11.84-13v-3.19h-.34c-2.18 2.69-6.38 5.04-11.68 5.04-11.09 0-21.25-9.66-21.25-22.09 0-12.52 10.16-22.26 21.25-22.26 5.29 0 9.49 2.35 11.68 4.96h.34v-3.61h9.25zm-8.56 20.92c0-7.81-5.21-13.52-11.84-13.52-6.72 0-12.35 5.71-12.35 13.52 0 7.73 5.63 13.36 12.35 13.36 6.63 0 11.84-5.63 11.84-13.36z"/><path fill="#34A853" d="M225 3v65h-9.5V3h9.5z"/><path fill="#EA4335" d="M262.02 54.48l7.56 5.04c-2.44 3.61-8.32 9.83-18.48 9.83-12.6 0-22.01-9.74-22.01-22.18 0-13.19 9.49-22.18 20.92-22.18 11.51 0 17.14 9.16 18.98 14.11l1.01 2.52-29.65 12.28c2.27 4.45 5.8 6.72 10.75 6.72 4.96 0 8.4-2.44 10.92-6.14zm-23.27-7.98l19.82-8.23c-1.09-2.77-4.37-4.7-8.23-4.7-4.95 0-11.84 4.37-11.59 12.93z"/><path fill="#4285F4" d="M35.29 41.41V32h31.46c.31 1.64.47 3.58.47 5.68 0 7.06-1.93 15.79-8.15 22.01-6.05 6.3-13.78 9.66-24.02 9.66C16.32 69.35.36 53.89.36 35.36.36 16.83 16.32 1.37 35.05 1.37c10.5 0 17.98 4.12 23.6 9.49l-6.64 6.64c-4.03-3.78-9.49-6.72-16.97-6.72-13.86 0-24.7 11.17-24.7 25.03 0 13.86 10.84 25.03 24.7 25.03 8.99 0 14.11-3.61 17.39-6.89 2.66-2.66 4.41-6.46 5.1-11.65l-22.24.11z"/></svg>
+        <h2 style="font-weight:400;font-size:24px;color:#202124;margin:20px 0 6px;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif">Choose an account</h2>
+        <p style="font-size:14px;color:#5F6368;margin:0 0 18px">to continue to <strong style="color:#202124">StudyVault</strong></p>
+      </div>
+      <div style="border-top:1px solid #e8eaed"></div>
+      <div id="gpick-accounts"></div>
+      <button class="g-row" onclick="gotoEmail()">
+        <div style="width:40px;height:40px;border-radius:50%;background:#f1f3f4;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="#5F6368" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+        </div>
+        <div style="flex:1;text-align:left"><p style="margin:0;font-size:14px;color:#202124">Use another account</p></div>
+        <span style="color:#5F6368">›</span>
+      </button>
+      <div style="border-top:1px solid #e8eaed"></div>
+      <div style="padding:12px 24px;display:flex;justify-content:center;gap:16px">
+        <span style="font-size:12px;color:#5F6368;cursor:pointer">Privacy Policy</span>
+        <span style="font-size:12px;color:#5F6368;cursor:pointer">Terms of Service</span>
+      </div>
+    </div>
+
+    <!-- EMAIL STEP -->
+    <div id="gstep-email" style="display:none">
+      <div style="padding:24px 40px 0">
+        <button onclick="gBack()" style="background:none;border:none;cursor:pointer;padding:8px;border-radius:50%;margin-bottom:16px;display:flex">
+          <svg width="20" height="20" fill="none" stroke="#5F6368" stroke-width="2" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12,19 5,12 12,5"/></svg>
+        </button>
+        <svg width="74" height="24" viewBox="0 0 272 92" xmlns="http://www.w3.org/2000/svg"><path fill="#EA4335" d="M115.75 47.18c0 12.77-9.99 22.18-22.25 22.18s-22.25-9.41-22.25-22.18C71.25 34.32 81.24 25 93.5 25s22.25 9.32 22.25 22.18zm-9.74 0c0-7.98-5.79-13.44-12.51-13.44S80.99 39.2 80.99 47.18c0 7.9 5.79 13.44 12.51 13.44s12.51-5.55 12.51-13.44z"/><path fill="#FBBC05" d="M163.75 47.18c0 12.77-9.99 22.18-22.25 22.18s-22.25-9.41-22.25-22.18c0-12.85 9.99-22.18 22.25-22.18s22.25 9.32 22.25 22.18zm-9.74 0c0-7.98-5.79-13.44-12.51-13.44s-12.51 5.46-12.51 13.44c0 7.9 5.79 13.44 12.51 13.44s12.51-5.55 12.51-13.44z"/><path fill="#4285F4" d="M209.75 26.34v39.82c0 16.38-9.66 23.07-21.08 23.07-10.75 0-17.22-7.19-19.66-13.07l8.48-3.53c1.51 3.61 5.21 7.87 11.17 7.87 7.31 0 11.84-4.51 11.84-13v-3.19h-.34c-2.18 2.69-6.38 5.04-11.68 5.04-11.09 0-21.25-9.66-21.25-22.09 0-12.52 10.16-22.26 21.25-22.26 5.29 0 9.49 2.35 11.68 4.96h.34v-3.61h9.25zm-8.56 20.92c0-7.81-5.21-13.52-11.84-13.52-6.72 0-12.35 5.71-12.35 13.52 0 7.73 5.63 13.36 12.35 13.36 6.63 0 11.84-5.63 11.84-13.36z"/><path fill="#34A853" d="M225 3v65h-9.5V3h9.5z"/><path fill="#EA4335" d="M262.02 54.48l7.56 5.04c-2.44 3.61-8.32 9.83-18.48 9.83-12.6 0-22.01-9.74-22.01-22.18 0-13.19 9.49-22.18 20.92-22.18 11.51 0 17.14 9.16 18.98 14.11l1.01 2.52-29.65 12.28c2.27 4.45 5.8 6.72 10.75 6.72 4.96 0 8.4-2.44 10.92-6.14zm-23.27-7.98l19.82-8.23c-1.09-2.77-4.37-4.7-8.23-4.7-4.95 0-11.84 4.37-11.59 12.93z"/><path fill="#4285F4" d="M35.29 41.41V32h31.46c.31 1.64.47 3.58.47 5.68 0 7.06-1.93 15.79-8.15 22.01-6.05 6.3-13.78 9.66-24.02 9.66C16.32 69.35.36 53.89.36 35.36.36 16.83 16.32 1.37 35.05 1.37c10.5 0 17.98 4.12 23.6 9.49l-6.64 6.64c-4.03-3.78-9.49-6.72-16.97-6.72-13.86 0-24.7 11.17-24.7 25.03 0 13.86 10.84 25.03 24.7 25.03 8.99 0 14.11-3.61 17.39-6.89 2.66-2.66 4.41-6.46 5.1-11.65l-22.24.11z"/></svg>
+        <h2 style="font-weight:400;font-size:24px;color:#202124;margin:20px 0 4px;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif">Sign in</h2>
+        <p style="font-size:14px;color:#202124;margin-bottom:28px">Use your Google Account</p>
+        <div class="g-field">
+          <input type="email" id="g-email" placeholder=" " onkeydown="if(event.key==='Enter')emailNext()"/>
+          <label>Email or phone</label>
+        </div>
+        <p id="g-email-err" style="color:#d93025;font-size:12px;margin:6px 0 0;display:none"></p>
+        <p style="font-size:13px;color:#1a73e8;margin:16px 0;cursor:pointer">Forgot email?</p>
+        <p style="font-size:13px;color:#5F6368;line-height:1.6;margin-bottom:28px">Not your computer? Use a Private Window to sign in. <span style="color:#1a73e8;cursor:pointer">Learn more</span></p>
+      </div>
+      <div style="border-top:1px solid #e8eaed;padding:16px 24px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:14px;color:#1a73e8;cursor:pointer">Create account</span>
+        <button class="g-next-btn" onclick="emailNext()">Next</button>
+      </div>
+    </div>
+
+    <!-- PASSWORD STEP -->
+    <div id="gstep-pass" style="display:none">
+      <div style="padding:24px 40px 0">
+        <button onclick="gBack()" style="background:none;border:none;cursor:pointer;padding:8px;border-radius:50%;margin-bottom:16px;display:flex">
+          <svg width="20" height="20" fill="none" stroke="#5F6368" stroke-width="2" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12,19 5,12 12,5"/></svg>
+        </button>
+        <svg width="74" height="24" viewBox="0 0 272 92" xmlns="http://www.w3.org/2000/svg"><path fill="#EA4335" d="M115.75 47.18c0 12.77-9.99 22.18-22.25 22.18s-22.25-9.41-22.25-22.18C71.25 34.32 81.24 25 93.5 25s22.25 9.32 22.25 22.18zm-9.74 0c0-7.98-5.79-13.44-12.51-13.44S80.99 39.2 80.99 47.18c0 7.9 5.79 13.44 12.51 13.44s12.51-5.55 12.51-13.44z"/><path fill="#FBBC05" d="M163.75 47.18c0 12.77-9.99 22.18-22.25 22.18s-22.25-9.41-22.25-22.18c0-12.85 9.99-22.18 22.25-22.18s22.25 9.32 22.25 22.18zm-9.74 0c0-7.98-5.79-13.44-12.51-13.44s-12.51 5.46-12.51 13.44c0 7.9 5.79 13.44 12.51 13.44s12.51-5.55 12.51-13.44z"/><path fill="#4285F4" d="M209.75 26.34v39.82c0 16.38-9.66 23.07-21.08 23.07-10.75 0-17.22-7.19-19.66-13.07l8.48-3.53c1.51 3.61 5.21 7.87 11.17 7.87 7.31 0 11.84-4.51 11.84-13v-3.19h-.34c-2.18 2.69-6.38 5.04-11.68 5.04-11.09 0-21.25-9.66-21.25-22.09 0-12.52 10.16-22.26 21.25-22.26 5.29 0 9.49 2.35 11.68 4.96h.34v-3.61h9.25zm-8.56 20.92c0-7.81-5.21-13.52-11.84-13.52-6.72 0-12.35 5.71-12.35 13.52 0 7.73 5.63 13.36 12.35 13.36 6.63 0 11.84-5.63 11.84-13.36z"/><path fill="#34A853" d="M225 3v65h-9.5V3h9.5z"/><path fill="#EA4335" d="M262.02 54.48l7.56 5.04c-2.44 3.61-8.32 9.83-18.48 9.83-12.6 0-22.01-9.74-22.01-22.18 0-13.19 9.49-22.18 20.92-22.18 11.51 0 17.14 9.16 18.98 14.11l1.01 2.52-29.65 12.28c2.27 4.45 5.8 6.72 10.75 6.72 4.96 0 8.4-2.44 10.92-6.14zm-23.27-7.98l19.82-8.23c-1.09-2.77-4.37-4.7-8.23-4.7-4.95 0-11.84 4.37-11.59 12.93z"/><path fill="#4285F4" d="M35.29 41.41V32h31.46c.31 1.64.47 3.58.47 5.68 0 7.06-1.93 15.79-8.15 22.01-6.05 6.3-13.78 9.66-24.02 9.66C16.32 69.35.36 53.89.36 35.36.36 16.83 16.32 1.37 35.05 1.37c10.5 0 17.98 4.12 23.6 9.49l-6.64 6.64c-4.03-3.78-9.49-6.72-16.97-6.72-13.86 0-24.7 11.17-24.7 25.03 0 13.86 10.84 25.03 24.7 25.03 8.99 0 14.11-3.61 17.39-6.89 2.66-2.66 4.41-6.46 5.1-11.65l-22.24.11z"/></svg>
+        <div id="g-chip" style="display:inline-flex;align-items:center;gap:10px;background:#f1f3f4;border-radius:24px;padding:6px 16px 6px 8px;margin:20px 0;cursor:pointer" onclick="gBack()">
+          <div id="g-chip-av" class="avatar" style="width:28px;height:28px;font-size:12px"></div>
+          <span id="g-chip-email" style="font-size:14px;color:#202124"></span>
+          <svg viewBox="0 0 24 24" width="16" height="16"><path fill="#5F6368" d="M7 10l5 5 5-5z"/></svg>
+        </div>
+        <h2 style="font-weight:400;font-size:24px;color:#202124;margin:0 0 4px;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif">Welcome</h2>
+        <p id="g-welcome-name" style="font-size:14px;color:#202124;margin-bottom:28px"></p>
+        <div style="position:relative;margin-bottom:4px">
+          <div class="g-field">
+            <input type="password" id="g-pass" placeholder=" " onkeydown="if(event.key==='Enter')passNext()"/>
+            <label>Enter your password</label>
+          </div>
+          <button onclick="toggleGPass()" id="g-eye-btn" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#5F6368;display:flex;padding:0">
+            <svg id="g-eye-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <p id="g-pass-err" style="color:#d93025;font-size:12px;margin:6px 0 0;display:none"></p>
+        <div style="display:flex;align-items:center;gap:8px;margin:16px 0">
+          <input type="checkbox" id="g-show-pass" onchange="toggleGPassCheck()" style="width:16px;height:16px;cursor:pointer"/>
+          <label for="g-show-pass" style="font-size:14px;color:#202124;cursor:pointer">Show password</label>
+        </div>
+        <p style="font-size:13px;color:#1a73e8;cursor:pointer;margin-bottom:28px">Forgot password?</p>
+      </div>
+      <div style="border-top:1px solid #e8eaed;padding:16px 24px;display:flex;justify-content:flex-end">
+        <button class="g-next-btn" onclick="passNext()">Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ─────────────────────────────────────────────────────────────────────
+const ADMIN_CREDS = { username:"ammar", password:"studyvault@2026" };
+
+const CAT_META = {
+  notes:{ label:"Notes",      color:"#818cf8", desc:"Chapter-wise study notes",    iconSvg:'<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10,9 9,9 8,9"/></svg>' },
+  pyqs: { label:"PYQs",       color:"#fb923c", desc:"Previous year questions",     iconSvg:'<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>' },
+  tests:{ label:"Mock Tests", color:"#34d399", desc:"Practice full-length tests",  iconSvg:'<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>' },
+  books:{ label:"Textbooks",  color:"#f472b6", desc:"NCERT & reference books",    iconSvg:'<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' },
+};
+
+let content = {
+  notes:[
+    {id:1,title:"Light – Reflection and Refraction",desc:"Ray diagrams, mirror & lens formulas",link:"#",subject:"Science",classNum:"10"},
+    {id:2,title:"Algebra – Polynomials",desc:"Zeros, coefficients relationship",link:"#",subject:"Mathematics",classNum:"10"},
+    {id:3,title:"The French Revolution",desc:"Causes, events, impact",link:"#",subject:"Social Science",classNum:"9"},
+  ],
+  pyqs:[
+    {id:4,title:"CBSE 2023 – Science Board Paper",desc:"Solved with marking scheme",link:"#",subject:"Science",classNum:"10"},
+    {id:5,title:"CBSE 2022 – Mathematics Paper",desc:"Full paper, step-by-step solutions",link:"#",subject:"Mathematics",classNum:"10"},
+  ],
+  tests:[
+    {id:6,title:"Science Mock – Ch 1–3",desc:"40 marks · 90 min",link:"#",subject:"Science",classNum:"10"},
+  ],
+  books:[
+    {id:7,title:"NCERT Science Class 10",desc:"All chapters PDF",link:"#",subject:"Science",classNum:"10"},
+    {id:8,title:"NCERT Mathematics Class 9",desc:"All chapters PDF",link:"#",subject:"Mathematics",classNum:"9"},
+  ],
+};
+
+let currentUser = null;
+let currentClass = null;
+let currentCat = null;
+let currentSub = "All Subjects";
+let adminTab = "notes";
+let gStep = "pick";
+let gPending = null;
+let gAccounts = [];
+let showAdminPass = false;
+let showGPass = false;
+
+// ─── UTILS ────────────────────────────────────────────────────────────────────
+function initials(n=""){return n.split(" ").map(w=>w[0]).join("").toUpperCase().slice(0,2)||"?";}
+function avatarColor(name=""){
+  const colors=["#4285F4","#EA4335","#FBBC05","#34A853","#9C27B0","#FF5722","#00BCD4","#FF9800"];
+  let h=0;for(let c of name)h=(h<<5)-h+c.charCodeAt(0);return colors[Math.abs(h)%colors.length];
+}
+function getAccounts(){try{if(typeof localStorage!=='undefined')return JSON.parse(localStorage.getItem("sv_accounts")||"[]");return [];}catch(e){return [];}}
+function saveAccounts(arr){try{if(typeof localStorage!=='undefined')localStorage.setItem("sv_accounts",JSON.stringify(arr));}catch(e){}}
+function setAvatar(el,name){el.style.background=avatarColor(name);el.textContent=initials(name);}
+function showNotif(msg){
+  const n=document.getElementById("notif");
+  n.textContent="✓ "+msg;n.classList.add("show");
+  setTimeout(()=>n.classList.remove("show"),2500);
+}
+
+// ─── PAGE ROUTING ─────────────────────────────────────────────────────────────
+function goTo(page){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  const el=document.getElementById("page-"+page);
+  if(el){el.classList.add("active");el.classList.remove("fadein");void el.offsetWidth;el.classList.add("fadein");}
+  if(page==="dashboard") renderDashboard();
+  if(page==="admin") renderAdmin();
+  if(page==="profile") renderProfile();
+  if(page==="classSelect") renderClassSelect();
+}
+
+// ─── AUTH ─────────────────────────────────────────────────────────────────────
+function switchTab(tab){
+  const gBtn=document.getElementById("tab-google-btn");
+  const aBtn=document.getElementById("tab-admin-btn");
+  const gPanel=document.getElementById("login-google");
+  const aPanel=document.getElementById("login-admin");
+  if(tab==="google"){
+    gBtn.style.background="#111c30";gBtn.style.border="1px solid #243654";gBtn.style.color="#dde6f0";gBtn.style.fontWeight="700";
+    aBtn.style.background="transparent";aBtn.style.border="1px solid transparent";aBtn.style.color="#7b92b2";aBtn.style.fontWeight="400";
+    gPanel.style.display="block";aPanel.style.display="none";
+  } else {
+    aBtn.style.background="#111c30";aBtn.style.border="1px solid #243654";aBtn.style.color="#dde6f0";aBtn.style.fontWeight="700";
+    gBtn.style.background="transparent";gBtn.style.border="1px solid transparent";gBtn.style.color="#7b92b2";gBtn.style.fontWeight="400";
+    gPanel.style.display="none";aPanel.style.display="block";
+  }
+  clearAdminErr();
+}
+
+function clearAdminErr(){
+  document.getElementById("admin-err").style.display="none";
+  document.getElementById("admin-uname").classList.remove("err");
+  document.getElementById("admin-pass").classList.remove("err");
+}
+
+function togglePass(){
+  showAdminPass=!showAdminPass;
+  const inp=document.getElementById("admin-pass");
+  inp.type=showAdminPass?"text":"password";
+  document.getElementById("eye-icon").innerHTML=showAdminPass
+    ?'<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'
+    :'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+}
+
+function adminLogin(){
+  const u=document.getElementById("admin-uname").value.trim();
+  const p=document.getElementById("admin-pass").value;
+  clearAdminErr();
+  if(!u||!p){showAdminErrMsg("Please enter username and password.");return;}
+  if(u!==ADMIN_CREDS.username||p!==ADMIN_CREDS.password){showAdminErrMsg("Incorrect username or password.");return;}
+  currentUser={name:"Ammar",email:"admin@studyvault.edu",isAdmin:true,memberSince:new Date().toLocaleDateString("en-IN",{month:"long",year:"numeric"})};
+  goTo("classSelect");
+}
+
+function showAdminErrMsg(msg){
+  const el=document.getElementById("admin-err");
+  document.getElementById("admin-err-text").textContent=msg;
+  el.style.display="flex";
+  document.getElementById("admin-uname").classList.add("err");
+  document.getElementById("admin-pass").classList.add("err");
+}
+
+function logout(){currentUser=null;currentClass=null;goTo("landing");}
+
+// ─── CLASS SELECT ─────────────────────────────────────────────────────────────
+function renderClassSelect(){
+  const av=document.getElementById("class-avatar");
+  setAvatar(av,currentUser?.name||"");
+  document.getElementById("class-name-greeting").textContent=(currentUser?.name||"").split(" ")[0];
+}
+
+function selectClass(n){currentClass=n;goTo("dashboard");}
+
+// ─── DASHBOARD ────────────────────────────────────────────────────────────────
+function renderDashboard(){
+  if(!currentUser||!currentClass)return;
+  const av=document.getElementById("dash-avatar");
+  setAvatar(av,currentUser.name);
+  document.getElementById("dash-admin-badge").style.display=currentUser.isAdmin?"inline-block":"none";
+  document.getElementById("dash-greeting").textContent=`Good day, ${currentUser.name.split(" ")[0]} 👋`;
+  document.getElementById("dash-class").innerHTML=`Studying for <strong style="color:#dde6f0">Class ${currentClass}</strong>`;
+
+  const keys=Object.keys(CAT_META);
+  const counts={};
+  keys.forEach(k=>counts[k]=(content[k]||[]).filter(i=>i.classNum===String(currentClass)).length);
+
+  // Stats
+  const statsEl=document.getElementById("dash-stats");
+  statsEl.innerHTML=keys.map(k=>`
+    <div style="background:#111c30;border:1px solid #1e2d4a;border-radius:12px;padding:16px 14px">
+      <p style="margin:0 0 6px;font-size:11px;color:#7b92b2;font-weight:600;text-transform:uppercase;letter-spacing:0.5px">${CAT_META[k].label}</p>
+      <p style="margin:0;font-size:26px;font-weight:800;color:${CAT_META[k].color}">${counts[k]}</p>
+    </div>`).join("");
+
+  // Category cards
+  const catsEl=document.getElementById("dash-cats");
+  catsEl.innerHTML=keys.map(k=>`
+    <button onclick="openCat('${k}')" style="background:#111c30;border:1px solid #1e2d4a;border-radius:16px;padding:20px;cursor:pointer;text-align:left;width:100%;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif">
+      <div style="width:44px;height:44px;background:${CAT_META[k].color}20;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;color:${CAT_META[k].color}">${CAT_META[k].iconSvg}</div>
+      <p style="margin:0 0 4px;color:#dde6f0;font-weight:700;font-size:16px">${CAT_META[k].label}</p>
+      <p style="margin:0 0 12px;color:#7b92b2;font-size:13px">${CAT_META[k].desc}</p>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span style="font-size:13px;color:${CAT_META[k].color};font-weight:600">${counts[k]} items</span>
+        <span style="color:${CAT_META[k].color}">›</span>
+      </div>
+    </button>`).join("");
+
+  const ap=document.getElementById("admin-panel");
+  ap.style.display=currentUser.isAdmin?"flex":"none";
+}
+
+// ─── CATEGORY PAGE ────────────────────────────────────────────────────────────
+function openCat(k){currentCat=k;currentSub="All Subjects";goTo("category");renderCategory();}
+
+function renderCategory(){
+  const m=CAT_META[currentCat];
+  const iconWrap=document.getElementById("cat-icon-wrap");
+  iconWrap.style.background=m.color+"20";
+  iconWrap.style.color=m.color;
+  iconWrap.innerHTML=m.iconSvg;
+  document.getElementById("cat-title").textContent=`${m.label} · Class ${currentClass}`;
+
+  const allItems=(content[currentCat]||[]).filter(i=>i.classNum===String(currentClass));
+  const subs=["All Subjects",...new Set(allItems.map(i=>i.subject).filter(Boolean))];
+
+  const filtersEl=document.getElementById("cat-filters");
+  filtersEl.innerHTML=subs.map(s=>`
+    <button class="pill${currentSub===s?" active":""}" style="${currentSub===s?`background:${m.color}22;color:${m.color};border-color:${m.color}66;font-weight:600`:""}" onclick="filterSub('${s}')">${s}</button>`).join("");
+
+  const items=currentSub==="All Subjects"?allItems:allItems.filter(i=>i.subject===currentSub);
+  const itemsEl=document.getElementById("cat-items");
+  if(items.length===0){
+    itemsEl.innerHTML=`<div style="text-align:center;padding:60px 20px">
+      <div style="color:#1e2d4a;margin-bottom:16px;display:flex;justify-content:center">${m.iconSvg.replace('width="18"','width="40"').replace('height="18"','height="40"')}</div>
+      <p style="font-size:16px;font-weight:600;color:#7b92b2;margin:0 0 6px">No ${m.label} yet</p>
+      <p style="font-size:14px;color:#4a6080;margin:0">${currentUser?.isAdmin?"Add content from Admin Dashboard.":"Check back soon."}</p>
+    </div>`;
+    return;
+  }
+  itemsEl.innerHTML=items.map(it=>`
+    <div onclick="safeOpen(it.link)" style="display:block;margin-bottom:12px;cursor:pointer">
+      <div class="card" style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px">
+        <div style="display:flex;align-items:flex-start;gap:14px;flex:1">
+          <div style="width:40px;height:40px;background:${m.color}15;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:${m.color}">${m.iconSvg}</div>
+          <div>
+            <p style="margin:0 0 4px;font-weight:700;font-size:15px;color:#dde6f0">${it.title}</p>
+            ${it.desc?`<p style="margin:0 0 8px;font-size:13px;color:#7b92b2;line-height:1.5">${it.desc}</p>`:""}
+            ${it.subject?`<span style="background:${m.color}22;color:${m.color};border:1px solid ${m.color}44;border-radius:6px;font-size:11px;font-weight:700;padding:2px 8px">${it.subject}</span>`:""}
+          </div>
+        </div>
+        <svg width="16" height="16" fill="none" stroke="#4a6080" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15,3 21,3 21,9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </div>
+    </a>`).join("");
+}
+
+function filterSub(s){currentSub=s;renderCategory();}
+
+// ─── ADMIN PAGE ───────────────────────────────────────────────────────────────
+function renderAdmin(){
+  if(!currentUser?.isAdmin){goTo("dashboard");return;}
+  // Tab bar
+  const tabBar=document.getElementById("admin-tab-bar");
+  tabBar.innerHTML=Object.keys(CAT_META).map(k=>`
+    <button class="tab-btn${adminTab===k?" active":""}" onclick="switchAdminTab('${k}')" style="${adminTab===k?`border-color:${CAT_META[k].color}44`:""}"">
+      <span style="color:${adminTab===k?CAT_META[k].color:"#4a6080"}">${CAT_META[k].iconSvg.replace('width="18"','width="16"').replace('height="18"','height="16"')}</span>
+      <span style="font-size:11px;color:${adminTab===k?CAT_META[k].color:"#4a6080"};font-weight:${adminTab===k?700:400}">${CAT_META[k].label}</span>
+    </button>`).join("");
+
+  const m=CAT_META[adminTab];
+  document.getElementById("add-form-icon").innerHTML=`<span style="color:${m.color}">${m.iconSvg.replace('width="18"','width="16"').replace('height="18"','height="16"')}</span>`;
+  document.getElementById("add-form-title").textContent=`Add ${m.label}`;
+  document.getElementById("add-btn").textContent=`+ Add ${m.label}`;
+  document.getElementById("add-btn").style.background=m.color;
+
+  // Item list
+  const items=content[adminTab];
+  document.getElementById("admin-list-title").textContent=`All ${m.label} (${items.length} total)`;
+  if(items.length===0){
+    document.getElementById("admin-list").innerHTML=`<div style="text-align:center;padding:36px;color:#4a6080;border:1px dashed #1e2d4a;border-radius:14px">No ${m.label} added yet.</div>`;
+    return;
+  }
+  document.getElementById("admin-list").innerHTML=items.map(it=>`
+    <div class="card" style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px">
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap">
+          <span style="font-weight:700;font-size:14px;color:#dde6f0">${it.title}</span>
+          <span style="background:${m.color}22;color:${m.color};border:1px solid ${m.color}44;border-radius:6px;font-size:11px;font-weight:700;padding:2px 8px">Class ${it.classNum}</span>
+          ${it.subject?`<span style="background:#7b92b222;color:#7b92b2;border:1px solid #7b92b244;border-radius:6px;font-size:11px;font-weight:700;padding:2px 8px">${it.subject}</span>`:""}
+        </div>
+        ${it.desc?`<p style="margin:0;font-size:12px;color:#7b92b2">${it.desc}</p>`:""}
+      </div>
+      <div style="display:flex;gap:8px;flex-shrink:0">
+        <button onclick="safeOpen('${it.link}')" style="width:30px;height:30px;background:#0d1321;border:1px solid #1e2d4a;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="13" height="13" fill="none" stroke="#7b92b2" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15,3 21,3 21,9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></button>
+        <button onclick="delItem(${it.id})" style="width:30px;height:30px;background:#f8717115;border:1px solid #f8717133;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer">
+          <svg width="13" height="13" fill="none" stroke="#f87171" stroke-width="2" viewBox="0 0 24 24"><polyline points="3,6 5,6 21,6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </button>
+      </div>
+    </div>`).join("");
+}
+
+function switchAdminTab(k){adminTab=k;clearFormErrors();clearForm();renderAdmin();}
+
+function clearForm(){
+  ["f-title","f-desc","f-link","f-subject"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("f-class").value="10";
+}
+function clearFormErrors(){
+  document.getElementById("f-title-err").style.display="none";
+  document.getElementById("f-link-err").style.display="none";
+  document.getElementById("f-title").classList.remove("err");
+  document.getElementById("f-link").classList.remove("err");
+}
+
+function addItem(){
+  clearFormErrors();
+  const title=document.getElementById("f-title").value.trim();
+  const link=document.getElementById("f-link").value.trim();
+  let hasErr=false;
+  if(!title){document.getElementById("f-title-err").textContent="Title is required";document.getElementById("f-title-err").style.display="block";document.getElementById("f-title").classList.add("err");hasErr=true;}
+  if(!link){document.getElementById("f-link-err").textContent="Link is required";document.getElementById("f-link-err").style.display="block";document.getElementById("f-link").classList.add("err");hasErr=true;}
+  else if(!link.startsWith("http")){document.getElementById("f-link-err").textContent="Enter a valid URL";document.getElementById("f-link-err").style.display="block";document.getElementById("f-link").classList.add("err");hasErr=true;}
+  if(hasErr)return;
+  content[adminTab].push({
+    id:Date.now(),title,
+    desc:document.getElementById("f-desc").value.trim(),
+    link,
+    subject:document.getElementById("f-subject").value,
+    classNum:document.getElementById("f-class").value
+  });
+  clearForm();clearFormErrors();
+  showNotif("Item added successfully!");
+  renderAdmin();
+}
+
+function delItem(id){
+  content[adminTab]=content[adminTab].filter(i=>i.id!==id);
+  renderAdmin();
+}
+
+// ─── PROFILE PAGE ─────────────────────────────────────────────────────────────
+function renderProfile(){
+  if(!currentUser)return;
+  setAvatar(document.getElementById("profile-avatar"),currentUser.name);
+  document.getElementById("profile-name").textContent=currentUser.name;
+  document.getElementById("profile-email").textContent=currentUser.email;
+  document.getElementById("profile-admin-badge").style.display=currentUser.isAdmin?"inline-block":"none";
+  document.getElementById("profile-info").innerHTML=[
+    ["Full Name",currentUser.name],
+    ["Email",currentUser.email],
+    ["Class",`Class ${currentClass}`],
+    ["Member Since",currentUser.memberSince]
+  ].map(([l,v])=>`
+    <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #1e2d4a">
+      <span style="font-size:13px;color:#7b92b2">${l}</span>
+      <span style="font-size:14px;font-weight:600;color:#dde6f0">${v}</span>
+    </div>`).join("")+"<div style='padding-top:4px'></div>";
+}
+
+// ─── GOOGLE POPUP ─────────────────────────────────────────────────────────────
+function openGooglePopup(){
+  gAccounts=getAccounts();
+  if(gAccounts.length>0) setGStep("pick"); else setGStep("email");
+  document.getElementById("google-overlay").style.display="flex";
+}
+function closeGooglePopup(){document.getElementById("google-overlay").style.display="none";}
+
+function setGStep(step){
+  gStep=step;
+  ["pick","email","pass","loading"].forEach(s=>document.getElementById("gstep-"+s).style.display="none");
+  document.getElementById("gstep-"+step).style.display="block";
+  if(step==="pick") renderGPick();
+}
+
+function renderGPick(){
+  const accsEl=document.getElementById("gpick-accounts");
+  accsEl.innerHTML=gAccounts.map((acc,i)=>`
+    <button class="g-row" onclick="pickAccount(${i})">
+      <div class="avatar" style="width:40px;height:40px;background:${avatarColor(acc.name)};font-size:15px;flex-shrink:0">${initials(acc.name)}</div>
+      <div style="flex:1;text-align:left">
+        <p style="margin:0;font-size:14px;font-weight:500;color:#202124">${acc.name}</p>
+        <p style="margin:0;font-size:13px;color:#5F6368">${acc.email}</p>
+      </div>
+      <span style="color:#5F6368">›</span>
+    </button>`).join("");
+}
+
+function pickAccount(i){
+  gPending=gAccounts[i];
+  document.getElementById("g-pass").value="";
+  document.getElementById("g-pass-err").style.display="none";
+  document.getElementById("g-chip-email").textContent=gPending.email;
+  setAvatar(document.getElementById("g-chip-av"),gPending.name);
+  document.getElementById("g-welcome-name").textContent=gPending.name;
+  setGStep("pass");
+}
+
+function gotoEmail(){document.getElementById("g-email").value="";document.getElementById("g-email-err").style.display="none";setGStep("email");}
+function gBack(){if(gAccounts.length>0)setGStep("pick");else setGStep("email");}
+
+function emailNext(){
+  const email=document.getElementById("g-email").value.trim();
+  document.getElementById("g-email-err").style.display="none";
+  document.getElementById("g-email").classList.remove("err-g");
+  if(!email){showGEmailErr("Enter an email or phone number");return;}
+  if(!email.includes("@")){showGEmailErr("Enter a valid email address");return;}
+  const rawName=email.split("@")[0].replace(/[._\-+]/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+  gPending={email:email.toLowerCase(),name:rawName};
+  document.getElementById("g-pass").value="";
+  document.getElementById("g-pass-err").style.display="none";
+  document.getElementById("g-chip-email").textContent=gPending.email;
+  setAvatar(document.getElementById("g-chip-av"),gPending.name);
+  document.getElementById("g-welcome-name").textContent=gPending.name;
+  setGStep("pass");
+}
+
+function showGEmailErr(msg){
+  const el=document.getElementById("g-email-err");
+  el.textContent=msg;el.style.display="block";
+  document.getElementById("g-email").classList.add("err-g");
+}
+
+function passNext(){
+  const pass=document.getElementById("g-pass").value;
+  document.getElementById("g-pass-err").style.display="none";
+  if(!pass.trim()){showGPassErr("Enter your password");return;}
+  if(pass.length<6){showGPassErr("Wrong password. Try again.");return;}
+  doGoogleLogin(gPending);
+}
+
+function showGPassErr(msg){
+  const el=document.getElementById("g-pass-err");
+  el.textContent=msg;el.style.display="block";
+}
+
+function doGoogleLogin(acc){
+  const updated=[acc,...gAccounts.filter(a=>a.email!==acc.email)].slice(0,5);
+  saveAccounts(updated);
+  gAccounts=updated;
+  document.getElementById("gloading-text").innerHTML=`Signing in as <strong>${acc.email}</strong>`;
+  setGStep("loading");
+  setTimeout(()=>{
+    currentUser={
+      name:acc.name,email:acc.email,isAdmin:false,
+      memberSince:new Date().toLocaleDateString("en-IN",{month:"long",year:"numeric"})
+    };
+    closeGooglePopup();
+    goTo("classSelect");
+  },1500);
+}
+
+function toggleGPass(){
+  showGPass=!showGPass;
+  document.getElementById("g-pass").type=showGPass?"text":"password";
+  document.getElementById("g-show-pass").checked=showGPass;
+}
+
+function toggleGPassCheck(){
+  showGPass=document.getElementById("g-show-pass").checked;
+  document.getElementById("g-pass").type=showGPass?"text":"password";
+}
+
+function safeOpen(link){
+  if(!link||link==='#'){showNotif('Admin se link add karein!');return;}
+  window.open(link,'_blank');
+}
+function getAccounts(){try{return JSON.parse(localStorage.getItem('sv_accounts')||'[]');}catch(e){return [];}}
+function saveAccounts(arr){try{localStorage.setItem('sv_accounts',JSON.stringify(arr));}catch(e){}}
+
+</script>
+</body>
+</html>
